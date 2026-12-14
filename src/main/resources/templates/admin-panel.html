@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel Administrador</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #0f0f1a; color: white; margin: 0; padding: 30px; }
+        a { color: #e94560; text-decoration: none; }
+        h1, h2 { margin-top: 0; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 25px; flex-wrap: wrap; }
+        .tab {
+            background: #1a1a2e; padding: 12px 22px; border-radius: 8px; cursor: pointer;
+        }
+        .tab.active { background: #e94560; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; }
+        th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #333; }
+        th { background: #1a1a2e; }
+        .btn {
+            padding: 6px 12px; border: none; border-radius: 5px; cursor: pointer; color: white; font-size: 13px;
+        }
+        .btn-red { background: #e74c3c; }
+        .btn-green { background: #27ae60; }
+        .btn-gray { background: #555; }
+        .estado-confirmada, .estado-pagado { color: #2ecc71; }
+        .estado-pendiente { color: #f1c40f; }
+        .estado-cancelada, .estado-rechazado { color: #e74c3c; }
+        .estado-reembolsado { color: #3498db; }
+        .section { display: none; }
+        .section.active { display: block; }
+        .acciones-grupo { display: flex; gap: 8px; align-items: center; }
+        .form-inline { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; align-items: center; }
+        .form-inline input, .form-inline select { padding: 8px 10px; border-radius: 5px; border: none; }
+        .alerta-ok { background: #1e4620; border: 1px solid #2ecc71; color: #d4edda; padding: 10px 14px; border-radius: 6px; margin-bottom: 15px; }
+        .alerta-err { background: #4a1c24; border: 1px solid #e74c3c; color: #f8d7da; padding: 10px 14px; border-radius: 6px; margin-bottom: 15px; }
+        .enlaces-extra { margin-bottom: 20px; }
+        .enlaces-extra a { margin-right: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <h1>Panel de Administrador</h1>
+    <div>
+        Hola, <span th:text="${usuario.nombre}"></span> |
+        <a href="/logout">Cerrar sesión</a>
+    </div>
+</div>
+
+<div class="enlaces-extra">
+    <a href="/admin/reportes">Reportes (UNION / INTERSECT / EXCEPT)</a>
+    <a href="/admin/auditoria">Ver Auditoría</a>
+</div>
+
+<div th:if="${mensajeOk}" class="alerta-ok" th:text="${mensajeOk}"></div>
+<div th:if="${mensajeError}" class="alerta-err" th:text="${mensajeError}"></div>
+
+<div class="tabs">
+    <div class="tab" data-tab="reservas" th:classappend="${pestanaActiva == null or pestanaActiva == 'reservas'} ? ' active' : ''" onclick="mostrar('reservas', this)">Reservaciones</div>
+    <div class="tab" data-tab="rutas" th:classappend="${pestanaActiva == 'rutas'} ? ' active' : ''" onclick="mostrar('rutas', this)">Rutas</div>
+    <div class="tab" data-tab="guias" th:classappend="${pestanaActiva == 'guias'} ? ' active' : ''" onclick="mostrar('guias', this)">Guías</div>
+    <div class="tab" data-tab="clientes" th:classappend="${pestanaActiva == 'clientes'} ? ' active' : ''" onclick="mostrar('clientes', this)">Clientes</div>
+    <div class="tab" data-tab="pagos" th:classappend="${pestanaActiva == 'pagos'} ? ' active' : ''" onclick="mostrar('pagos', this)">Pagos</div>
+</div>
+
+<!-- ============ RESERVACIONES ============ -->
+<div id="reservas" class="section" th:classappend="${pestanaActiva == null or pestanaActiva == 'reservas'} ? ' active' : ''">
+    <h2>Últimas Reservaciones</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Cliente</th>
+                <th>Ruta</th>
+                <th>Fecha salida</th>
+                <th>Personas</th>
+                <th>Total</th>
+                <th>Estado</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="r : ${reservaciones}">
+                <td th:text="${r.id_reservacion}"></td>
+                <td th:text="${r.cliente}"></td>
+                <td th:text="${r.ruta}"></td>
+                <td th:text="${r.fecha_salida}"></td>
+                <td th:text="${r.num_personas}"></td>
+                <td>$<span th:text="${r.total}"></span></td>
+                <td>
+                    <span th:class="'estado-' + ${r.estado}" th:text="${r.estado}"></span>
+                </td>
+                <td>
+                    <form th:if="${r.estado != 'cancelada'}"
+                          th:action="@{/admin/cancelar-reserva/{id}(id=${r.id_reservacion})}"
+                          method="post"
+                          onsubmit="return confirm('¿Cancelar esta reservación?');">
+                        <button type="submit" class="btn btn-red">Cancelar</button>
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- ============ RUTAS ============ -->
+<div id="rutas" class="section" th:classappend="${pestanaActiva == 'rutas'} ? ' active' : ''">
+    <h2>Gestión de Rutas / Tours</h2>
+
+    <form class="form-inline" th:action="@{/admin/agregar-ruta}" method="post">
+        <input type="text" name="nombre" placeholder="Nombre del tour/ruta" required>
+        <select name="idActividad" required>
+            <option value="">Selecciona actividad</option>
+            <option th:each="act : ${actividades}"
+                    th:value="${act.id_actividad}"
+                    th:text="${act.nombre}">
+            </option>
+        </select>
+        <select name="dificultad" required>
+            <option value="Fácil">Fácil</option>
+            <option value="Intermedia">Intermedia</option>
+            <option value="Difícil">Difícil</option>
+        </select>
+        <input type="number" step="0.01" min="0.01" name="distanciaKm" placeholder="Distancia km">
+        <input type="number" step="0.1" min="0.1" name="duracionHoras" placeholder="Duración hrs">
+        <input type="text" name="puntoEncuentro" placeholder="Punto de encuentro">
+        <input type="number" step="0.01" min="0" name="precioPorPersona" placeholder="Precio $" required>
+        <input type="number" min="1" name="cupoMaximo" placeholder="Cupo máx." required>
+        <input type="text" name="descripcion" placeholder="Descripción (opcional)" style="width: 220px;">
+        <button type="submit" class="btn btn-green">Agregar Tour</button>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Actividad</th>
+                <th>Dificultad</th>
+                <th>Precio</th>
+                <th>Cupo</th>
+                <th>Estado</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="ruta : ${rutas}">
+                <td th:text="${ruta.idRuta}"></td>
+                <td th:text="${ruta.nombre}"></td>
+                <td th:text="${ruta.nombreActividad}"></td>
+                <td th:text="${ruta.dificultad}"></td>
+                <td>$<span th:text="${ruta.precioPorPersona}"></span></td>
+                <td th:text="${ruta.cupoMaximo}"></td>
+                <td th:text="${ruta.activa} ? 'Activa' : 'Inactiva'"></td>
+                <td>
+                    <form th:if="${ruta.activa}" th:action="@{/admin/desactivar-ruta/{id}(id=${ruta.idRuta})}" method="post">
+                        <button type="submit" class="btn btn-red">Desactivar</button>
+                    </form>
+                    <form th:if="${!ruta.activa}" th:action="@{/admin/activar-ruta/{id}(id=${ruta.idRuta})}" method="post">
+                        <button type="submit" class="btn btn-green">Activar</button>
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- ============ GUÍAS ============ -->
+<div id="guias" class="section" th:classappend="${pestanaActiva == 'guias'} ? ' active' : ''">
+    <h2>Guías registrados</h2>
+
+    <form class="form-inline" th:action="@{/admin/agregar-guia}" method="post">
+        <input type="text" name="nombre" placeholder="Nombre del guía" required>
+        <input type="text" name="apellidoPat" placeholder="Apellido paterno">
+        <input type="text" name="apellidoMat" placeholder="Apellido materno">
+        <select name="idActividad">
+            <option value="">Actividad (opcional)</option>
+            <option th:each="act : ${actividades}"
+                    th:value="${act.id_actividad}"
+                    th:text="${act.nombre}">
+            </option>
+        </select>
+        <input type="text" name="descripcion" placeholder="Descripción (opcional)" style="width: 220px;">
+        <button type="submit" class="btn btn-green">Agregar Guía</button>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Actividades</th>
+                <th>Estado</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="g : ${guias}">
+                <td th:text="${g.id_guia}"></td>
+                <td th:text="${g.nombre + ' ' + g.apellido_pat}"></td>
+                <td th:text="${g.actividades}"></td>
+                <td th:text="${g.activo} ? 'Activo' : 'Inactivo'"></td>
+                <td>
+                    <div class="acciones-grupo">
+                        <form th:action="@{/admin/cambiar-estado-guia/{id}(id=${g.id_guia})}" method="post">
+                            <input type="hidden" name="activo" th:value="${!g.activo}">
+                            <button type="submit"
+                                    th:class="${g.activo} ? 'btn btn-gray' : 'btn btn-green'"
+                                    th:text="${g.activo} ? 'Desactivar' : 'Activar'">
+                            </button>
+                        </form>
+                        <form th:action="@{/admin/eliminar-guia/{id}(id=${g.id_guia})}"
+                              method="post"
+                              onsubmit="return confirm('¿Quitar este guía definitivamente?');">
+                            <button type="submit" class="btn btn-red">Quitar</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- ============ CLIENTES ============ -->
+<div id="clientes" class="section" th:classappend="${pestanaActiva == 'clientes'} ? ' active' : ''">
+    <h2>Clientes registrados</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Correo</th>
+                <th>Teléfono</th>
+                <th>Usuario</th>
+                <th>Estado</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="c : ${clientes}">
+                <td th:text="${c.id_cliente}"></td>
+                <td th:text="${c.nombre + ' ' + c.apellido_pat + (c.apellido_mat != null ? ' ' + c.apellido_mat : '')}"></td>
+                <td th:text="${c.correo}"></td>
+                <td th:text="${c.telefono != null ? c.telefono : '-'}"></td>
+                <td th:text="${c.nombre_usuario}"></td>
+                <td th:text="${c.activo} ? 'Activo' : 'Inactivo'"></td>
+                <td>
+                    <form th:action="@{/admin/cambiar-estado-cliente/{id}(id=${c.id_cliente})}" method="post">
+                        <input type="hidden" name="activo" th:value="${!c.activo}">
+                        <button type="submit"
+                                th:class="${c.activo} ? 'btn btn-red' : 'btn btn-green'"
+                                th:text="${c.activo} ? 'Desactivar' : 'Activar'">
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- ============ PAGOS ============ -->
+<div id="pagos" class="section" th:classappend="${pestanaActiva == 'pagos'} ? ' active' : ''">
+    <h2>Registros de Pagos</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID Pago</th>
+                <th>Reservación</th>
+                <th>Cliente</th>
+                <th>Método</th>
+                <th>Referencia</th>
+                <th>Monto</th>
+                <th>Estado</th>
+                <th>Fecha pago</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="p : ${pagos}">
+                <td th:text="${p.id_pago}"></td>
+                <td th:text="${p.id_reservacion}"></td>
+                <td th:text="${p.cliente}"></td>
+                <td th:text="${p.metodo_pago}"></td>
+                <td th:text="${p.referencia}"></td>
+                <td>$<span th:text="${p.monto}"></span></td>
+                <td>
+                    <span th:class="'estado-' + ${p.estado}" th:text="${p.estado}"></span>
+                </td>
+                <td th:text="${p.fecha_pago != null ? p.fecha_pago : '-'}"></td>
+                <td>
+                    <form th:if="${p.estado != 'rechazado'}"
+                          th:action="@{/admin/cancelar-pago/{id}(id=${p.id_pago})}"
+                          th:attr="data-id-pago=${p.id_pago}"
+                          method="post"
+                          onsubmit="return solicitarPasswordAdmin(this);">
+                        <input type="hidden" name="passwordAdmin" value="">
+                        <button type="submit" class="btn btn-red">Cancelar pago</button>
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    function mostrar(id, elemento) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if (elemento) {
+            elemento.classList.add('active');
+        }
+    }
+
+    function solicitarPasswordAdmin(form) {
+        const idPago = form.dataset.idPago;
+        const pwd = prompt('Ingresa tu contraseña de administrador para cancelar el pago #' + idPago + ':');
+        if (pwd === null) {
+            return false;
+        }
+        if (pwd.trim() === '') {
+            alert('Debes ingresar una contraseña.');
+            return false;
+        }
+        form.querySelector('input[name="passwordAdmin"]').value = pwd;
+        return true;
+    }
+</script>
+</body>
+</html>

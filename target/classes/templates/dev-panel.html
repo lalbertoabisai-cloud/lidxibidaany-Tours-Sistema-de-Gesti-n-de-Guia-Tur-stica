@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel Desarrollador</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #0f0f1a; color: white; margin: 0; padding: 30px; }
+        a { color: #e94560; text-decoration: none; }
+        h1, h2 { margin-top: 0; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 25px; flex-wrap: wrap; }
+        .tab {
+            background: #1a1a2e;
+            padding: 12px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .tab.active { background: #e94560; }
+        .section { display: none; }
+        .section.active { display: block; }
+        .card {
+            background: #1a1a2e;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+        button {
+            background: #e94560;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .btn-green { background: #27ae60; }
+        .btn-red { background: #e74c3c; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 10px; border-bottom: 1px solid #333; text-align: left; }
+        th { background: #16213e; }
+        .alerta-ok {
+            background: #1e4620;
+            border: 1px solid #2ecc71;
+            color: #d4edda;
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-bottom: 18px;
+        }
+    </style>
+</head>
+<body>
+
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <h1>Panel de Desarrollador</h1>
+    <div>
+        Hola, <span th:text="${usuario.nombre}"></span> |
+        <a href="/logout">Cerrar sesión</a>
+    </div>
+</div>
+
+<div th:if="${mensajeOk}" class="alerta-ok" th:text="${mensajeOk}"></div>
+
+<div class="tabs">
+    <div class="tab" th:classappend="${pestanaActiva == null or pestanaActiva == 'guias'} ? ' active' : ''" onclick="mostrar('guias', this)">Guías</div>
+    <div class="tab" th:classappend="${pestanaActiva == 'tours'} ? ' active' : ''" onclick="mostrar('tours', this)">Tours</div>
+    <div class="tab" th:classappend="${pestanaActiva == 'clientes'} ? ' active' : ''" onclick="mostrar('clientes', this)">Clientes</div>
+</div>
+
+<!-- ============ GUÍAS ============ -->
+<div id="guias" class="section" th:classappend="${pestanaActiva == null or pestanaActiva == 'guias'} ? ' active' : ''">
+    <div class="card">
+        <h2>Estado de Guías</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Actividades</th>
+                    <th>Estado</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="g : ${guias}">
+                    <td th:text="${g.id_guia}"></td>
+                    <td th:text="${g.nombre + ' ' + g.apellido_pat + (g.apellido_mat != null ? ' ' + g.apellido_mat : '')}"></td>
+                    <td th:text="${g.actividades != null ? g.actividades : '-'}"></td>
+                    <td th:text="${g.activo} ? 'Activo' : 'Inactivo'"></td>
+                    <td>
+                        <form method="post" th:action="@{/dev/cambiar-estado-guia/{id}(id=${g.id_guia})}">
+                            <input type="hidden" name="activo" th:value="${!g.activo}">
+                            <button type="submit"
+                                    th:class="${g.activo} ? 'btn-red' : 'btn-green'"
+                                    th:text="${g.activo} ? 'Desactivar' : 'Activar'"></button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ============ TOURS ============ -->
+<div id="tours" class="section" th:classappend="${pestanaActiva == 'tours'} ? ' active' : ''">
+    <div class="card">
+        <h2>Estado de Tours / Rutas</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Actividad</th>
+                    <th>Dificultad</th>
+                    <th>Precio</th>
+                    <th>Cupo</th>
+                    <th>Estado</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="r : ${rutas}">
+                    <td th:text="${r.id_ruta}"></td>
+                    <td th:text="${r.nombre}"></td>
+                    <td th:text="${r.actividad}"></td>
+                    <td th:text="${r.dificultad}"></td>
+                    <td>$<span th:text="${r.precio_por_persona}"></span></td>
+                    <td th:text="${r.cupo_maximo}"></td>
+                    <td th:text="${r.activa} ? 'Activa' : 'Inactiva'"></td>
+                    <td>
+                        <form method="post" th:action="@{/dev/cambiar-estado-ruta/{id}(id=${r.id_ruta})}">
+                            <input type="hidden" name="activa" th:value="${!r.activa}">
+                            <button type="submit"
+                                    th:class="${r.activa} ? 'btn-red' : 'btn-green'"
+                                    th:text="${r.activa} ? 'Desactivar' : 'Activar'"></button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ============ CLIENTES ============ -->
+<div id="clientes" class="section" th:classappend="${pestanaActiva == 'clientes'} ? ' active' : ''">
+    <div class="card">
+        <h2>Estado de Clientes</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Correo</th>
+                    <th>Teléfono</th>
+                    <th>Usuario</th>
+                    <th>Estado</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="c : ${clientes}">
+                    <td th:text="${c.id_cliente}"></td>
+                    <td th:text="${c.nombre + ' ' + c.apellido_pat + (c.apellido_mat != null ? ' ' + c.apellido_mat : '')}"></td>
+                    <td th:text="${c.correo}"></td>
+                    <td th:text="${c.telefono != null ? c.telefono : '-'}"></td>
+                    <td th:text="${c.nombre_usuario}"></td>
+                    <td th:text="${c.activo} ? 'Activo' : 'Inactivo'"></td>
+                    <td>
+                        <form method="post" th:action="@{/dev/cambiar-estado-cliente/{id}(id=${c.id_cliente})}">
+                            <input type="hidden" name="activo" th:value="${!c.activo}">
+                            <button type="submit"
+                                    th:class="${c.activo} ? 'btn-red' : 'btn-green'"
+                                    th:text="${c.activo} ? 'Desactivar' : 'Activar'"></button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    function mostrar(id, elemento) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if (elemento) {
+            elemento.classList.add('active');
+        }
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel del Guía</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #0f0f1a; color: white; margin: 0; padding: 30px; }
+        a { color: #e94560; }
+        table { width: 100%; border-collapse: collapse; margin-top: 25px; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #333; }
+        th { background: #1a1a2e; }
+        .btn-cancelar {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .estado-programada { color: #3498db; }
+        .estado-cancelada { color: #e74c3c; }
+        .estado-realizada { color: #2ecc71; }
+    </style>
+</head>
+<body>
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h1>Mis Salidas Programadas</h1>
+        <div>
+            Hola, <span th:text="${usuario.nombre}"></span> |
+            <a href="/logout">Cerrar sesión</a>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Hora</th>
+                <th>Ruta</th>
+                <th>Disponibles</th>
+                <th>Estado</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="s : ${salidas}">
+                <td th:text="${#temporals.format(s.fechaSalida, 'dd/MM/yyyy')}"></td>
+                <td th:text="${s.horaSalida}"></td>
+                <td th:text="${s.nombreRuta}"></td>
+                <td th:text="${s.disponibles}"></td>
+                <td>
+                    <span th:class="'estado-' + ${s.estado}" th:text="${s.estado}"></span>
+                </td>
+                <td>
+                    <form th:if="${s.estado == 'programada'}"
+                          th:action="@{/guia/cancelar/{id}(id=${s.idSalida})}"
+                          method="post"
+                          onsubmit="return confirm('¿Seguro que deseas cancelar esta salida?');">
+                        <button type="submit" class="btn-cancelar">Cancelar</button>
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

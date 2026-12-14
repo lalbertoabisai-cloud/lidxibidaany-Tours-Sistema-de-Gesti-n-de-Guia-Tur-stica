@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Reservar Salida</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #0f0f1a; color: white; margin: 0; padding: 30px; }
+        a { color: #e94560; text-decoration: none; }
+        .card {
+            background: #1a1a2e;
+            padding: 30px;
+            border-radius: 16px;
+            max-width: 520px;
+            margin: 0 auto;
+        }
+        h1 { text-align: center; color: #e94560; margin-top: 0; }
+        label { display: block; margin: 14px 0 6px; font-weight: bold; }
+        select, input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #e94560;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+        button:hover { background: #c73a52; }
+        .error {
+            background: #e74c3c;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .info-ruta {
+            background: #16213e;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        .cupo-disponible {
+            margin-top: 8px;
+            margin-bottom: 10px;
+            color: #2ecc71;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .cupo-disponible.bajo {
+            color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+
+<a href="/principal">← Volver al inicio</a>
+
+<div class="card">
+    <h1>Reservar Tour</h1>
+
+    <div class="info-ruta">
+        <strong th:text="${ruta.nombre}"></strong><br>
+        Dificultad: <span th:text="${ruta.dificultad}"></span> |
+        Precio: $<span th:text="${ruta.precioPorPersona}"></span> por persona
+    </div>
+
+    <div th:if="${error}" class="error" th:text="${error}"></div>
+
+    <form method="post" th:action="@{/ruta/{id}/reservar(id=${ruta.idRuta})}">
+
+        <label>Selecciona el guía *</label>
+        <select name="idGuia" required>
+            <option value="">-- Elige un guía --</option>
+            <option th:each="g : ${guias}"
+                    th:value="${g.idPersona}"
+                    th:text="${g.nombre + ' ' + g.apellidoPat}"></option>
+        </select>
+
+        <label>Fecha de la salida *</label>
+        <input type="date" name="fecha" required min="2026-01-01">
+
+        <label>Hora de salida *</label>
+        <input type="time" name="hora" required value="08:00">
+
+        <label>Número de personas *</label>
+        <input type="number" id="numPersonas" name="numPersonas" min="1" max="20" value="1" required>
+
+        <!-- Cupo disponible dinámico -->
+        <div class="cupo-disponible" id="cupoInfo">
+            Cupo disponible: <span id="cupoRestante">0</span> lugares
+        </div>
+
+        <label>Método de pago *</label>
+        <select name="metodoPago" required>
+            <option value="1">Transferencia</option>
+            <option value="2">Efectivo (pagar al guía)</option>
+            <option value="3">Tarjeta</option>
+        </select>
+
+        <label>Notas (opcional)</label>
+        <textarea name="notas" rows="3" placeholder="Alergias, requerimientos, etc."></textarea>
+
+        <button type="submit">Confirmar Reservación</button>
+    </form>
+</div>
+
+<script th:inline="javascript">
+    // Cupo máximo que viene del controlador
+    const cupoMaximo = /*[[${cupoMaximo != null ? cupoMaximo : ruta.cupoMaximo}]]*/ 12;
+
+    const inputPersonas = document.getElementById("numPersonas");
+    const cupoRestante = document.getElementById("cupoRestante");
+    const cupoInfo = document.getElementById("cupoInfo");
+
+    function actualizarCupo() {
+        let personas = parseInt(inputPersonas.value) || 1;
+        if (personas < 1) personas = 1;
+
+        let restantes = cupoMaximo - personas;
+        if (restantes < 0) restantes = 0;
+
+        cupoRestante.textContent = restantes;
+
+        // Cambiar color si queda poco cupo
+        if (restantes <= 2) {
+            cupoInfo.classList.add("bajo");
+        } else {
+            cupoInfo.classList.remove("bajo");
+        }
+    }
+
+    // Actualizar al cargar y cada vez que cambie el número
+    inputPersonas.addEventListener("input", actualizarCupo);
+    actualizarCupo();
+</script>
+</body>
+</html>

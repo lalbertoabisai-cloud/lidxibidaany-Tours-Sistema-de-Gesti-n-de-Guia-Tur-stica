@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - Turismo Recorridos</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #1a1a2e; color: white; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background: #16213e; padding: 40px; border-radius: 12px; width: 360px; box-shadow: 0 8px 25px rgba(0,0,0,0.4); }
+        h1 { text-align: center; margin-bottom: 25px; color: #e94560; }
+        input { width: 100%; padding: 12px; margin: 8px 0 16px; border: none; border-radius: 6px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background: #e94560; color: white; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; }
+        button:hover { background: #c73a52; }
+        .error { background: #ff6b6b; padding: 10px; border-radius: 6px; margin-bottom: 15px; text-align: center; }
+        .exito { background: #2ecc71; padding: 10px; border-radius: 6px; margin-bottom: 15px; text-align: center; }
+        a { color: #e94560; text-decoration: none; }
+        .link { text-align: center; margin-top: 15px; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>Turismo Recorridos</h1>
+
+    <div th:if="${error}" class="error" th:text="${error}"></div>
+    <div th:if="${exito}" class="exito" th:text="${exito}"></div>
+
+    <form method="post" action="/login">
+        <label>Usuario</label>
+        <input type="text" name="usuario" required autofocus>
+
+        <label>Contraseña</label>
+        <input type="password" name="password" required>
+
+        <button type="submit">Iniciar Sesión</button>
+    </form>
+
+    <div class="link">
+        ¿No tienes cuenta? <a href="/registro">Regístrate aquí</a>
+    </div>
+</div>
+</body>
+</html>

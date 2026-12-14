@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Pago y Reservación</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #0f0f1a; color: white; margin: 0; padding: 40px; display: flex; justify-content: center; }
+        .card {
+            background: #1a1a2e;
+            padding: 40px;
+            border-radius: 16px;
+            width: 420px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+        h1 { text-align: center; color: #e94560; margin-top: 0; }
+        label { display: block; margin: 15px 0 6px; font-weight: bold; }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #e94560;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-top: 25px;
+            cursor: pointer;
+        }
+        button:hover { background: #c73a52; }
+        .error {
+            background: #e74c3c;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        a { color: #e94560; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>Confirmar Reservación</h1>
+
+    <div th:if="${error}" class="error" th:text="${error}"></div>
+
+    <form method="post" action="/reservar">
+        <input type="hidden" name="idSalida" th:value="${idSalida}">
+
+        <label>Número de personas</label>
+        <input type="number" name="numPersonas" min="1" max="20" value="1" required>
+
+        <label>Método de pago</label>
+        <select name="metodoPago" required>
+            <option value="1">Transferencia bancaria</option>
+            <option value="2">Efectivo (pagar al guía)</option>
+            <option value="3">Tarjeta</option>
+        </select>
+
+        <label>Notas adicionales (opcional)</label>
+        <textarea name="notas" rows="3" placeholder="Alergias, requerimientos especiales, etc."></textarea>
+
+        <button type="submit">Confirmar y Generar Ticket</button>
+    </form>
+
+    <p style="text-align:center; margin-top:20px;">
+        <a href="javascript:history.back()">← Cancelar</a>
+    </p>
+</div>
+</body>
+</html>

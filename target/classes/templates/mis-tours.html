@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Mis Tours</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #0f0f1a; color: white; margin: 0; padding: 30px; }
+        a { color: #e94560; text-decoration: none; }
+        h1 { margin-top: 0; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #333; }
+        th { background: #1a1a2e; }
+        .nav-mes {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin: 20px 0;
+            font-size: 18px;
+        }
+        .nav-mes button {
+            background: #e94560;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .nav-mes button:hover { background: #c73a52; }
+        .calendario {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .dia {
+            background: #1a1a2e;
+            padding: 15px 8px;
+            border-radius: 8px;
+            text-align: center;
+            min-height: 70px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .dia.ocupado {
+            background: #27ae60;
+            color: white;
+            font-weight: bold;
+        }
+        .dia:hover { transform: scale(1.05); }
+        .detalle {
+            background: #16213e;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 8px;
+            font-size: 14px;
+            grid-column: 1 / -1;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Mis Tours Reservados</h1>
+    <div>
+        <a href="/principal">Inicio</a> |
+        <a href="/logout">Cerrar sesión</a>
+    </div>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Fecha</th>
+            <th>Hora</th>
+            <th>Ruta</th>
+            <th>Guía</th>
+            <th>Personas</th>
+            <th>Total</th>
+            <th>Estado</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr th:each="t : ${tours}">
+            <td th:text="${t.fecha_salida}"></td>
+            <td th:text="${t.hora_salida}"></td>
+            <td th:text="${t.ruta}"></td>
+            <td th:text="${t.guia}"></td>
+            <td th:text="${t.num_personas}"></td>
+            <td>$<span th:text="${t.total}"></span></td>
+            <td th:text="${t.estado}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(tours)}">
+            <td colspan="7" style="text-align:center; color:#aaa;">Aún no tienes tours reservados</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 style="margin-top: 50px; text-align:center;">Calendario de Tours</h2>
+
+<div class="nav-mes">
+    <button onclick="cambiarMes(-1)">◀ Anterior</button>
+    <span id="nombre-mes" style="font-weight:bold; min-width:180px; text-align:center;"></span>
+    <button onclick="cambiarMes(1)">Siguiente ▶</button>
+</div>
+
+<p style="text-align:center; color:#aaa;">Los días en <span style="color:#27ae60; font-weight:bold;">verde</span> tienen un tour. Haz clic para ver detalles.</p>
+
+<div class="calendario" id="calendario"></div>
+
+<script th:inline="javascript">
+    const tours = /*[[${tours}]]*/ [];
+
+    let currentYear = new Date().getFullYear();
+    let currentMonth = new Date().getMonth();
+
+    const nombresMes = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+
+    function renderCalendario() {
+        const calendario = document.getElementById("calendario");
+        calendario.innerHTML = "";
+
+        document.getElementById("nombre-mes").textContent = nombresMes[currentMonth] + " " + currentYear;
+
+        const diasSemana = ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+        diasSemana.forEach(d => {
+            const div = document.createElement("div");
+            div.style.fontWeight = "bold";
+            div.style.textAlign = "center";
+            div.style.padding = "8px";
+            div.textContent = d;
+            calendario.appendChild(div);
+        });
+
+        const primerDia = new Date(currentYear, currentMonth, 1).getDay();
+        const diasMes = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+        for (let i = 0; i < primerDia; i++) {
+            calendario.appendChild(document.createElement("div"));
+        }
+
+        for (let dia = 1; dia <= diasMes; dia++) {
+            const div = document.createElement("div");
+            div.className = "dia";
+            div.textContent = dia;
+
+            const fechaStr = currentYear + "-" + String(currentMonth + 1).padStart(2, '0') + "-" + String(dia).padStart(2, '0');
+            const toursDelDia = tours.filter(t => t.fecha_salida === fechaStr);
+
+            if (toursDelDia.length > 0) {
+                div.classList.add("ocupado");
+                div.onclick = function() {
+                    const prev = document.querySelector(".detalle");
+                    if (prev) prev.remove();
+
+                    const detalle = document.createElement("div");
+                    detalle.className = "detalle";
+                    detalle.innerHTML = toursDelDia.map(t =>
+                        "<strong>" + t.ruta + "</strong><br>" +
+                        "Guía: " + (t.guia || "Por asignar") + "<br>" +
+                        "Hora: " + t.hora_salida + "<br>" +
+                        "Personas: " + t.num_personas + "<br>" +
+                        "Estado: " + t.estado
+                    ).join("<hr style='border-color:#333; margin:10px 0;'>");
+
+                    this.after(detalle);
+                };
+            }
+
+            calendario.appendChild(div);
+        }
+    }
+
+    function cambiarMes(delta) {
+        currentMonth += delta;
+        if (currentMonth < 0) {
+            currentMonth = 11;
+            currentYear--;
+        } else if (currentMonth > 11) {
+            currentMonth = 0;
+            currentYear++;
+        }
+        renderCalendario();
+    }
+
+    // Inicializar
+    renderCalendario();
+</script>
+</body>
+</html>

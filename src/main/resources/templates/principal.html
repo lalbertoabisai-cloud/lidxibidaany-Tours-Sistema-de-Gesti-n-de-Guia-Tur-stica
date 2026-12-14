@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Inicio - Turismo Recorridos</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #1a1a2e;
+            background-image: url('https://i.imgur.com/placeholder.png'); /* luego lo cambias */
+            background-size: 300px;
+            color: white;
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background: rgba(26, 26, 46, 0.9);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo { font-size: 24px; font-weight: bold; color: #e94560; }
+        .user { color: #aaa; }
+        .container { max-width: 1100px; margin: 60px auto; text-align: center; }
+        h1 { margin-bottom: 40px; }
+
+        .tours { display: flex; gap: 30px; justify-content: center; flex-wrap: wrap; }
+
+        .card {
+            width: 280px;
+            height: 340px;
+            border-radius: 16px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            text-decoration: none;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            position: relative;
+            background: #000;
+        }
+        .card:hover { transform: translateY(-10px); box-shadow: 0 15px 30px rgba(233,69,96,0.4); }
+        .card img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.8; }
+        .card-content { position: relative; z-index: 2; background: linear-gradient(transparent, rgba(0,0,0,0.8)); padding: 25px; }
+        .card h2 { margin: 0 0 8px; font-size: 22px; }
+        .card p { margin: 0; font-size: 14px; color: #eee; }
+    </style>
+</head>
+<body>
+<header>
+    <div class="logo">Turismo Recorridos</div>
+    <div class="user">
+        Hola, <span th:text="${usuario.nombre}"></span> |
+        <a href="/mis-tours" style="color:#e94560; margin-right:15px;">Mis Tours</a>
+        <a href="/logout" style="color:#e94560;">Cerrar sesión</a>
+    </div>
+</header>
+
+<div class="container">
+    <h1>Elige tu tipo de experiencia</h1>
+
+    <div class="tours">
+        <a href="/rutas/1" class="card">
+            <img src="https://images.unsplash.com/photo-1541625602330-2277a4c46182?w=600&q=80" alt="Ciclismo">
+            <div class="card-content">
+                <h2>Ciclismo</h2>
+                <p>Rutas en bicicleta por montaña y valle</p>
+            </div>
+        </a>
+
+        <a href="/rutas/2" class="card">
+            <img src="https://images.unsplash.com/photo-1551632811-561732d1e306?w=600&q=80" alt="Senderismo">
+            <div class="card-content">
+                <h2>Senderismo</h2>
+                <p>Caminatas por sierra y bosque nublado</p>
+            </div>
+        </a>
+
+        <a href="/rutas/3" class="card">
+            <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80" alt="Tour Guiado">
+            <div class="card-content">
+                <h2>Tour Guiado</h2>
+                <p>Cultura, historia y tradiciones de Oaxaca</p>
+            </div>
+        </a>
+    </div>
+</div>
+</body>
+</html>

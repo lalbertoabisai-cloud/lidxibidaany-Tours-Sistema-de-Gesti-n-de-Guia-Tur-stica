@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Ticket de Reservación</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #0f0f1a;
+            color: white;
+            margin: 0;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        #ticket {
+            background: white;
+            color: #222;
+            width: 420px;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+        }
+        .header {
+            background: #e94560;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        .header h1 { margin: 0; font-size: 22px; }
+        .header p { margin: 5px 0 0; opacity: 0.9; }
+        .body { padding: 30px; }
+        .row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            font-size: 15px;
+        }
+        .label { color: #666; }
+        .value { font-weight: bold; }
+        .total {
+            border-top: 2px dashed #ddd;
+            margin-top: 20px;
+            padding-top: 20px;
+            font-size: 20px;
+            text-align: center;
+            color: #e94560;
+        }
+        .pago-info {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 18px;
+            margin-top: 20px;
+            text-align: center;
+            border: 1px dashed #e94560;
+        }
+        .pago-info h3 { margin: 0 0 10px; color: #e94560; }
+        .cuenta {
+            font-size: 20px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            color: #222;
+            margin: 10px 0;
+        }
+        .qr-img {
+            margin: 15px auto;
+            width: 180px;
+            height: 180px;
+            display: block;
+        }
+        .footer {
+            background: #f8f8f8;
+            padding: 15px;
+            text-align: center;
+            font-size: 13px;
+            color: #777;
+        }
+        .acciones {
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+        }
+        .btn {
+            padding: 12px 25px;
+            border-radius: 8px;
+            border: none;
+            font-size: 15px;
+            cursor: pointer;
+            text-decoration: none;
+            color: white;
+        }
+        .btn-descargar { background: #2ecc71; }
+        .btn-inicio { background: #e94560; }
+    </style>
+</head>
+<body>
+
+<div id="ticket">
+    <div class="header">
+        <h1>TURISMO RECORRIDOS</h1>
+        <p>Comprobante de Reservación</p>
+    </div>
+
+    <div class="body">
+        <div class="row">
+            <span class="label">Referencia:</span>
+            <span class="value" th:text="${referencia}">LBD-000001</span>
+        </div>
+        <div class="row">
+            <span class="label">Reservación #:</span>
+            <span class="value" th:text="${idReservacion}">123</span>
+        </div>
+        <div class="row">
+            <span class="label">Cliente:</span>
+            <span class="value" th:text="${usuario.nombre + ' ' + usuario.apellidoPat}"></span>
+        </div>
+        <div class="row">
+            <span class="label">Personas:</span>
+            <span class="value" th:text="${personas}">2</span>
+        </div>
+        <div class="row">
+            <span class="label">Estado:</span>
+            <span class="value" style="color:#27ae60;">Confirmada</span>
+        </div>
+
+        <div class="total">
+            Total: $<span th:text="${#numbers.formatDecimal(total, 1, 2)}">0.00</span>
+        </div>
+
+        <div class="pago-info" th:if="${metodoPago == 1 or metodoPago == 2}">
+            <h3 th:text="${metodoPago == 1 ? 'Pago por Transferencia' : 'Pago por Depósito'}"></h3>
+            <p>Realiza tu pago a la siguiente cuenta de Mercado Pago:</p>
+            <div class="cuenta">722969014449853443</div>
+            <p style="font-size:13px; color:#666;">Escanea el código QR o usa el número de cuenta</p>
+            
+            <!-- QR generado como imagen estática -->
+            <img class="qr-img" 
+                 src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=722969014449853443" 
+                 alt="QR Mercado Pago">
+        </div>
+
+        <div class="pago-info" th:if="${metodoPago == 3}">
+            <h3>Pago con Tarjeta</h3>
+            <p>El pago con tarjeta se procesará en el lugar.</p>
+        </div>
+    </div>
+
+    <div class="footer">
+        Presenta este ticket el día de la salida.<br>
+        ¡Gracias por viajar con nosotros!
+    </div>
+</div>
+
+<div class="acciones">
+    <button class="btn btn-descargar" onclick="descargarTicket()">Descargar como imagen</button>
+    <a href="/principal" class="btn btn-inicio">Volver al inicio</a>
+</div>
+
+<script>
+    function descargarTicket() {
+        const ticket = document.getElementById("ticket");
+        html2canvas(ticket, {
+            scale: 2,
+            useCORS: true,
+            allowTaint: true,
+            backgroundColor: "#ffffff"
+        }).then(canvas => {
+            const link = document.createElement("a");
+            link.download = "ticket-reservacion.png";
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+        }).catch(err => {
+            console.error(err);
+            alert("No se pudo generar la imagen. Intenta de nuevo.");
+        });
+    }
+</script>
+</body>
+</html>

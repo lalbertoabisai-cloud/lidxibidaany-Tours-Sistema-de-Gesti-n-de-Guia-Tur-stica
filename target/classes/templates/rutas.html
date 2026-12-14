@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${nombreActividad}">Rutas</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #0f0f1a; color: white; margin: 0; padding: 30px; }
+        a { color: #e94560; text-decoration: none; }
+        .ruta {
+            background: #1a1a2e;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .ruta h3 { margin: 0 0 8px; }
+        .info { color: #aaa; font-size: 14px; }
+        .btn {
+            background: #e94560;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <a href="/principal">← Volver</a>
+    <h1 th:text="'Rutas de ' + ${nombreActividad}"></h1>
+
+    <div th:each="r : ${rutas}" class="ruta">
+        <div>
+            <h3 th:text="${r.nombre}"></h3>
+            <div class="info">
+                Dificultad: <span th:text="${r.dificultad}"></span> |
+                <span th:text="${r.distanciaKm}"></span> km |
+                <span th:text="${r.duracionHoras}"></span> h |
+                $<span th:text="${r.precioPorPersona}"></span> por persona
+            </div>
+            <p th:text="${r.descripcion}" style="margin-top:10px; max-width:700px;"></p>
+        </div>
+        <a th:href="@{/ruta/{id}/reservar(id=${r.idRuta})}" class="btn">Reservar ahora</a>
+    </div>
+</body>
+</html>

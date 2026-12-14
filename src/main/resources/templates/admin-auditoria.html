@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Auditoría</title>
+    <style>
+        body { font-family: Arial; background: #0f0f1a; color: white; padding: 30px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px; border-bottom: 1px solid #333; text-align: left; }
+        th { background: #1a1a2e; }
+        a { color: #e94560; }
+    </style>
+</head>
+<body>
+    <a href="/admin">← Volver al panel</a>
+    <h1>Bitácora de Auditoría</h1>
+    <table>
+        <tr>
+            <th>Fecha</th>
+            <th>Tabla</th>
+            <th>Operación</th>
+            <th>ID Registro</th>
+            <th>Usuario</th>
+            <th>Detalle</th>
+        </tr>
+        <tr th:each="l : ${logs}">
+            <td th:text="${l.fecha}"></td>
+            <td th:text="${l.tabla}"></td>
+            <td th:text="${l.operacion}"></td>
+            <td th:text="${l.id_registro}"></td>
+            <td th:text="${l.usuario}"></td>
+            <td th:text="${l.detalle}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(logs)}">
+            <td colspan="6">No hay registros de auditoría aún</td>
+        </tr>
+    </table>
+</body>
+</html>

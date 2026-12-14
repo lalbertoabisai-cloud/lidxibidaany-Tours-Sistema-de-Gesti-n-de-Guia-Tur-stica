@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Reportes - Operadores de Conjuntos</title>
+    <style>
+        body { font-family: Arial; background: #0f0f1a; color: white; padding: 30px; }
+        h2 { color: #e94560; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 40px; }
+        th, td { padding: 10px; border-bottom: 1px solid #333; text-align: left; }
+        th { background: #1a1a2e; }
+        a { color: #e94560; }
+    </style>
+</head>
+<body>
+    <a href="/admin">← Volver al panel</a>
+    <h1>Reportes con Operadores de Conjuntos</h1>
+
+    <h2>UNION - Clientes o Guías</h2>
+    <table>
+        <tr><th>ID</th><th>Nombre</th><th>Tipo</th></tr>
+        <tr th:each="r : ${union}">
+            <td th:text="${r.id_persona}"></td>
+            <td th:text="${r.nombre + ' ' + r.apellido_pat}"></td>
+            <td th:text="${r.tipo}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(union)}">
+            <td colspan="3">Sin resultados</td>
+        </tr>
+    </table>
+
+    <h2>INTERSECT - Clientes Y Guías</h2>
+    <table>
+        <tr><th>ID</th><th>Nombre</th></tr>
+        <tr th:each="r : ${intersect}">
+            <td th:text="${r.id_persona}"></td>
+            <td th:text="${r.nombre + ' ' + r.apellido_pat}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(intersect)}">
+            <td colspan="2">No hay personas que sean ambos</td>
+        </tr>
+    </table>
+
+    <h2>EXCEPT - Solo Clientes</h2>
+    <table>
+        <tr><th>ID</th><th>Nombre</th></tr>
+        <tr th:each="r : ${except}">
+            <td th:text="${r.id_persona}"></td>
+            <td th:text="${r.nombre + ' ' + r.apellido_pat}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(except)}">
+            <td colspan="2">Sin resultados</td>
+        </tr>
+    </table>
+</body>
+</html>

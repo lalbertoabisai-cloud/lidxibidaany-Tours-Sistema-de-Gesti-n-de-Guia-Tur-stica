@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Registro de Cliente</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #0f0f1a;
+            color: white;
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .card {
+            background: #1a1a2e;
+            padding: 40px;
+            border-radius: 16px;
+            width: 480px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+        h1 {
+            text-align: center;
+            color: #e94560;
+            margin-top: 0;
+            margin-bottom: 25px;
+        }
+        label {
+            display: block;
+            margin: 12px 0 6px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        input, select {
+            width: 100%;
+            padding: 11px;
+            border: none;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+        .fila {
+            display: flex;
+            gap: 15px;
+        }
+        .fila > div {
+            flex: 1;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #e94560;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-top: 25px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #c73a52;
+        }
+        .error {
+            background: #e74c3c;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .link {
+            text-align: center;
+            margin-top: 20px;
+        }
+        a {
+            color: #e94560;
+            text-decoration: none;
+        }
+        .seccion {
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid #333;
+            color: #aaa;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>Crear cuenta</h1>
+
+    <div th:if="${error}" class="error" th:text="${error}"></div>
+
+    <form method="post" action="/registro">
+
+        <div class="fila">
+            <div>
+                <label>Nombre *</label>
+                <input type="text" name="nombre" required>
+            </div>
+            <div>
+                <label>Apellido Paterno *</label>
+                <input type="text" name="apellidoPat" required>
+            </div>
+        </div>
+
+        <label>Apellido Materno</label>
+        <input type="text" name="apellidoMat">
+
+        <label>Correo electrónico *</label>
+        <input type="email" name="correo" required>
+
+        <label>Teléfono</label>
+        <input type="text" name="telefono" placeholder="9511234567">
+
+        <div class="fila">
+            <div>
+                <label>Usuario *</label>
+                <input type="text" name="nombreUsuario" required>
+            </div>
+            <div>
+                <label>Contraseña *</label>
+                <input type="password" name="password" required minlength="6">
+            </div>
+        </div>
+
+        <label>Fecha de nacimiento *</label>
+        <input type="date" name="fechaNacimiento" required>
+
+        <div class="seccion">Datos opcionales (recomendados)</div>
+
+        <div class="fila">
+            <div>
+                <label>Peso (kg)</label>
+                <input type="number" name="peso" step="0.1" min="30" max="250">
+            </div>
+            <div>
+                <label>Altura (m)</label>
+                <input type="number" name="altura" step="0.01" min="1.00" max="2.50">
+            </div>
+        </div>
+
+        <label>Contacto de emergencia - Nombre</label>
+        <input type="text" name="contactoNombre">
+
+        <label>Contacto de emergencia - Teléfono</label>
+        <input type="text" name="contactoTelefono">
+
+        <button type="submit">Registrarme</button>
+    </form>
+
+    <div class="link">
+        ¿Ya tienes cuenta? <a href="/login">Inicia sesión</a>
+    </div>
+</div>
+</body>
+</html>
